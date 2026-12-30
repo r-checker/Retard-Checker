@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RETARD DETECTOR // v2.1</title>
+  <style>
+    :root {
+      --bg: #070913;
+      --surface: rgba(18, 23, 42, 0.88);
+      --surface-alt: rgba(28, 36, 64, 0.82);
+      --surface-hover: rgba(38, 49, 86, 0.92);
+      --surface-active: linear-gradient(135deg, rgba(124, 92, 255, 0.28), rgba(0, 212, 255, 0.16));
+      --border: rgba(116, 138, 214, 0.24);
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --accent-hover: #9b82ff;
+      --text: #f4f7ff;
+      --muted: #95a4c7;
+      --danger: #ff3b7f;
+      --success: #10e89b;
+      --warn: #ffb020;
+      --info: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(0, 212, 255, 0.16), transparent 38%),
+        linear-gradient(180deg, #090c18 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-shadow: 0 0 18px rgba(124, 92, 255, 0.45);
+    }
+
+    .badge {
+      font-family: Consolas, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      background: linear-gradient(180deg, rgba(124, 92, 255, 0.35), rgba(76, 52, 180, 0.25));
+      color: #d8ceff;
+      border: 1px solid rgba(155, 130, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px 11px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 120ms ease, box-shadow 140ms ease, background 140ms ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .clear-btn {
+      background: linear-gradient(180deg, rgba(36, 45, 78, 0.9), rgba(20, 26, 46, 0.95));
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 6px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .clear-btn:hover {
+      background: linear-gradient(180deg, rgba(50, 62, 106, 0.95), rgba(28, 36, 64, 0.95));
+      color: var(--text);
+      border-color: rgba(155, 130, 255, 0.45);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 305px;
+      gap: 16px;
+      padding: 14px 20px 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        0 12px 32px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+    }
+
+    .mono {
+      font-family: Consolas, monospace;
+    }
+
+    .checklist {
+      padding: 10px 12px;
+      overflow-y: auto;
+      max-height: 75vh;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, rgba(35, 45, 78, 0.78), rgba(22, 28, 50, 0.88));
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .row:hover {
+      background: linear-gradient(180deg, rgba(46, 59, 102, 0.9), rgba(29, 37, 66, 0.95));
+      border-color: rgba(155, 130, 255, 0.4);
+    }
+
+    .row.checked {
+      background: var(--surface-active);
+      border-color: var(--accent-2);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 0 14px rgba(124, 92, 255, 0.25);
+    }
+
+    .box {
+      color: var(--muted);
+      font-size: 15px;
+      width: 18px;
+      text-align: center;
+    }
+
+    .row.checked .box {
+      color: var(--accent-2);
+    }
+
+    .analysis {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+
+    .analysis-title {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+    }
+
+    .status-above, .status-below {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+
+    .status-above { margin-top: 16px; }
+    .status-below { margin-top: 4px; margin-bottom: 12px; }
+
+    .score {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.1;
+      text-shadow: 0 0 24px rgba(124, 92, 255, 0.35);
+    }
+
+    .max-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      letter-spacing: 0.6px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(9, 13, 26, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 140ms ease, box-shadow 140ms ease;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .nomination {
+      min-height: 24px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .rainbow-scroll {
+      display: inline-block;
+      background: linear-gradient(
+        90deg,
+        #ff3b6b,
+        #ff8c3b,
+        #ffd426,
+        #34d399,
+        #38bdf8,
+        #c084fc,
+        #ff3b6b
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rainbowScroll 2.4s linear infinite;
+    }
+
+    @keyframes rainbowScroll {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 200% center;
+      }
+    }
+
+    .copy-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #9478ff 0%, #6a46f5 55%, #5232d6 100%);
+      color: #ffffff;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 6px 20px rgba(124, 92, 255, 0.42);
+    }
+
+    .copy-btn:hover {
+      background: linear-gradient(180deg, #a78eff 0%, #7b5cff 55%, #6140e6 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 8px 24px rgba(0, 212, 255, 0.28);
+    }
+
+    .blink-hidden {
+      visibility: hidden;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 12px 14px 16px;
+      }
+
+      .checklist {
+        max-height: 45vh;
+      }
+
+      .row, button {
+        -webkit-tap-highlight-color: transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>RETARD DETECTOR</h1>
+      <span class="badge">LIVE DIAGNOSTIC CONSOLE</span>
+    </div>
+    <button class="clear-btn" id="clearBtn" type="button">Clear All</button>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-header">
+        <span>TRAIT CHECKLIST</span>
+        <span class="mono" id="selectedCount">0 selected</span>
+      </div>
+      <div class="checklist" id="checklist"></div>
+    </section>
+
+    <section class="card">
+      <div class="analysis">
+        <div class="analysis-title">SCORE ANALYSIS</div>
+        <div class="status-above" id="statusAbove"></div>
+        <div class="score" id="scoreValue">0</div>
+        <div class="max-label mono" id="maxLabel"></div>
+        <div class="meter-track">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+        <div class="status-below" id="statusBelow"></div>
+        <div class="nomination" id="nomination"></div>
+        <button class="copy-btn" id="copyBtn" type="button">Copy for Discord</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ITEMS = [
+      ["REDDIT USER", 60],
+      ["WOMAN", 25],
+      ["TRANNY", 95],
+      ["RETARD", 5],
+      ["SEPTUM PEIRCING", 35],
+      ["HAIR DYED", 25],
+      ["LOVES DIVERSITY", 30],
+      ["RACE TRAITOR", 5],
+      ["APPLE USER", 25],
+      ["URBAN DWELLER", 20],
+      ["GAY", 30],
+      ["N", 25],
+      ["BROWN INVADER", 25],
+      ["BUG CHASER", 15],
+      ["MUNCHAUSEN", 15],
+      ["PROMPT ENGINEER", 15],
+    ];
+
+    const MAX_SCORE = ITEMS.reduce((acc, [, weight]) => acc + weight, 0);
+
+    const selected = new Map(ITEMS.map(([label]) => [label, false]));
+    let isBlinking = false;
+    let copyTimeout = null;
+
+    const checklistEl = document.getElementById("checklist");
+    const selectedCountEl = document.getElementById("selectedCount");
+    const statusAboveEl = document.getElementById("statusAbove");
+    const statusBelowEl = document.getElementById("statusBelow");
+    const scoreValueEl = document.getElementById("scoreValue");
+    const maxLabelEl = document.getElementById("maxLabel");
+    const meterFillEl = document.getElementById("meterFill");
+    const nominationEl = document.getElementById("nomination");
+    const copyBtnEl = document.getElementById("copyBtn");
+    const clearBtnEl = document.getElementById("clearBtn");
+
+    maxLabelEl.textContent = `POINTS  /  ${MAX_SCORE} MAX`;
+
+    function renderChecklist() {
+      ITEMS.forEach(([label]) => {
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const box = document.createElement("span");
+        box.className = "box";
+        box.textContent = "☐";
+
+        const text = document.createElement("span");
+        text.textContent = label;
+
+        row.append(box, text);
+        row.addEventListener("click", () => {
+          selected.set(label, !selected.get(label));
+          syncRow(label, row, box);
+          recalculate();
+        });
+
+        checklistEl.appendChild(row);
+      });
+    }
+
+    function syncRow(label, row, box) {
+      const checked = selected.get(label);
+      row.classList.toggle("checked", checked);
+      box.textContent = checked ? "☑" : "☐";
+    }
+
+    function evaluateScore() {
+      const checkedNames = ITEMS.filter(([label]) => selected.get(label)).map(([label]) => label);
+      const total = checkedNames.reduce((sum, name) => {
+        const found = ITEMS.find(([label]) => label === name);
+        return sum + (found ? found[1] : 0);
+      }, 0);
+
+      let status;
+      if (total >= 95) status = "BEYOND RETARDED";
+      else if (total >= 80) status = "RETARD CONFIRMED";
+      else if (total >= 50) status = "SLIGHTLY RETARDED";
+      else if (total >= 41) status = "POTENTIAL RETARD DETECTED";
+      else status = "NEED ADDITIONAL INFORMATION";
+
+      const hasNomination = Boolean(selected.get("APPLE USER") || selected.get("GAY"));
+      const nomination = hasNomination ? "GAY RETARD" : null;
+
+      return { total, status, nomination, checkedNames };
+    }
+
+    function setRainbowNomination(text) {
+      nominationEl.innerHTML = "";
+      if (!text) return;
+
+      const span = document.createElement("span");
+      span.className = "rainbow-scroll";
+      span.textContent = text;
+      nominationEl.appendChild(span);
+    }
+
+    function recalculate() {
+      const { total, status, nomination, checkedNames } = evaluateScore();
+
+      scoreValueEl.textContent = String(total);
+      selectedCountEl.textContent = `${checkedNames.length} selected`;
+      selectedCountEl.style.color = checkedNames.length ? "var(--accent-2)" : "var(--muted)";
+
+      isBlinking = false;
+      statusAboveEl.classList.remove("blink-hidden");
+      statusAboveEl.textContent = "";
+      statusBelowEl.textContent = "";
+      scoreValueEl.style.color = "var(--text)";
+
+      let meterColor = "var(--accent)";
+      if (total >= 95) {
+        isBlinking = true;
+        statusAboveEl.textContent = status;
+        statusAboveEl.style.color = "var(--danger)";
+        scoreValueEl.style.color = "var(--danger)";
+        meterColor = "var(--danger)";
+      } else if (total >= 80) {
+        statusAboveEl.textContent = status;
+        statusAboveEl.style.color = "var(--success)";
+        scoreValueEl.style.color = "var(--success)";
+        meterColor = "var(--success)";
+      } else if (total >= 50) {
+        statusBelowEl.textContent = status;
+        statusBelowEl.style.color = "var(--warn)";
+        meterColor = "var(--warn)";
+      } else if (total >= 41) {
+        statusBelowEl.textContent = status;
+        statusBelowEl.style.color = "var(--info)";
+        meterColor = "var(--info)";
+      } else {
+        statusBelowEl.textContent = status;
+        statusBelowEl.style.color = "var(--muted)";
+      }
+
+      const ratio = Math.min(Math.max(total / MAX_SCORE, 0), 1);
+      meterFillEl.style.width = `${ratio * 100}%`;
+      meterFillEl.style.background = `linear-gradient(90deg, var(--accent), ${meterColor})`;
+      meterFillEl.style.color = meterColor;
+
+      setRainbowNomination(nomination);
+    }
+
+    function formatDiscordSummary() {
+      const { total, status, nomination, checkedNames } = evaluateScore();
+      const lines = [
+        `**Score:** \`${total}\``,
+        `**Status:** **${status}**`,
+      ];
+      if (nomination) {
+        lines.push(`**Tag:** 🏳️‍🌈 **${nomination}** 🏳️‍🌈`);
+      }
+      lines.push(`**Matches:** ${checkedNames.length ? checkedNames.join(", ") : "None"}`);
+      return lines.join("\n");
+    }
+
+    clearBtnEl.addEventListener("click", () => {
+      for (const key of selected.keys()) {
+        selected.set(key, false);
+      }
+      const rows = checklistEl.querySelectorAll(".row");
+      rows.forEach((row, idx) => {
+        const box = row.querySelector(".box");
+        syncRow(ITEMS[idx][0], row, box);
+      });
+      recalculate();
+    });
+
+    copyBtnEl.addEventListener("click", async () => {
+      const summary = formatDiscordSummary();
+      try {
+        await navigator.clipboard.writeText(summary);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = summary;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+
+      copyBtnEl.textContent = "Copied!";
+      copyBtnEl.style.background = "linear-gradient(180deg, #34f5b0 0%, #10e89b 60%, #09b879 100%)";
+      copyBtnEl.style.color = "#06111c";
+      clearTimeout(btnTimer);
+      btnTimer = setTimeout(() => {
+        copyBtnEl.textContent = "Copy for Discord";
+        copyBtnEl.style.background = "";
+        copyBtnEl.style.color = "#ffffff";
+      }, 1500);
+    });
+
+    setInterval(() => {
+      if (isBlinking) {
+        statusAboveEl.classList.toggle("blink-hidden");
+      } else {
+        statusAboveEl.classList.remove("blink-hidden");
+      }
+    }, 450);
+
+    renderChecklist();
+    recalculate();
+  </script>
+</body>
+</html>
